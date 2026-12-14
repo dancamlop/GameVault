@@ -78,3 +78,11 @@ footer{border-top:1px solid var(--line);margin-top:32px}
  .filters{gap:0 10px}.stats div{min-width:110px}
  #featured:after{background:linear-gradient(90deg,#09090ad9,#09090a42)}
 }
+dialog dl{display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line);margin:18px 0}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+dt{color:var(--muted)}
+dd{text-align:right;font-weight:600;padding-left:14px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.actions button{background:white;color:#101012;margin:0}
+.actions a{color:white;text-underline-offset:4px;padding:8px}
+dialog .art{max-height:190px}

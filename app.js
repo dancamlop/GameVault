@@ -13,14 +13,29 @@ const steam=new Map([
  ['Gears 5',1097840],['Hollow Knight',367520],['Forza Horizon 5',1551360],
  ['Elden Ring',1245620],['Cyberpunk 2077',1091500],['Stardew Valley',413150]
 ])
+// Algunos títulos usan una carpeta versionada en la tienda de Steam.
+const versions={
+ 620:'faffc0f560786e2f05104a8d2fac837c6969bf13/',
+ 367520:'3c3489495136b26b34f8a9543c7f5645b99d388c/',
+ 1091500:'e9047d8ec47ae3d94bb8b464fb0fc9e9972b4ac7/'
+}
+function coverURL(id,wide){
+ const path=wide?'library_hero.jpg':(versions[id]||'')+'header.jpg'
+ return 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+id+'/'+path
+}
 // Las ilustraciones locales siguen visibles cuando la imagen externa no carga.
 function art(g,wide=false){
  const app=steam.get(g.titulo)
- const img=app?`<img loading="${wide?'eager':'lazy'}" alt="" referrerpolicy="no-referrer" src="https://cdn.cloudflare.steamstatic.com/steam/apps/${app}/${wide?'library_hero':'header'}.jpg">`:''
+ const img=app?`<img loading="${wide?'eager':'lazy'}" alt="" referrerpolicy="no-referrer" src="${coverURL(app,wide)}">`:''
  return `<div class="art theme${g.id%9}" style="--a:${g.color1};--b:${g.color2}"><i></i><b></b>${img}</div>`
 }
 document.addEventListener('error',event=>{
- if(event.target.matches?.('.art img'))event.target.remove()
+ const image=event.target
+ if(!image.matches?.('.art img'))return
+ if(!image.dataset.retry){
+  image.dataset.retry='1'
+  image.src=image.src.replace('shared.fastly','shared.akamai')
+ }else image.remove()
 },true)
 let slide=0
 function featured(){
@@ -94,7 +109,9 @@ function cards(){
  }).join('')
 }
 function show(title,content){
- modal.innerHTML='<h2>'+esc(title)+'</h2>'+content+'<p role="alert"></p>'+btn('Cerrar','close')
+ modal.scrollTop=0
+ modal.innerHTML='<h2 id="dialog-title">'+esc(title)+'</h2>'+content+'<p role="alert"></p>'+btn('Cerrar','close')
+ modal.setAttribute('aria-labelledby','dialog-title')
  if(!modal.open)modal.showModal()
 }
 async function post(action,id,values={}){
@@ -106,13 +123,22 @@ async function post(action,id,values={}){
  if(action==='register')openView('login')
  else $('#message').textContent=['login','logout'].includes(action)?'':'Cambios guardados'
 }
+function detail(g,e){
+ const id=steam.get(g.titulo)
+ const facts=[['Lanzamiento',g.anio],['Género',g.genero],['Plataformas',platforms(g)]]
+ if(e)facts.push(['Tu progreso',e.estado+' · '+e.minutos+' min'],['Tu nota',e.nota?e.nota+'/10':'Sin puntuar'])
+ const action=e?btn('Editar progreso','edit',g.id):data.user?btn('Añadir a mi biblioteca','add',g.id):btn('Entrar para añadir','login')
+ const link=id?`<a href="https://store.steampowered.com/app/${id}/" target="_blank" rel="noopener noreferrer">Steam ↗</a>`:''
+ const rows=facts.map(([name,value])=>`<dt>${name}</dt><dd>${esc(value)}</dd>`).join('')
+ show(g.titulo,art(g)+`<p>${esc(g.descripcion)}</p><dl>${rows}</dl><div class="actions">${action} ${link}</div>`)
+}
 function openView(a,id){
  const g=data.games.find(x=>x.id===id),e=entry(id)
  const info={about:['Sobre nosotros','GameVault es un proyecto de DAW para organizar tus juegos y registrar tu progreso. Las plataformas indicadas son una selección.'],contact:['Contacto','Proyecto de Daniel Campos. Comunica incidencias por el aula virtual del centro.'],terms:['Condiciones','Demostración local. Utiliza datos ficticios. El tiempo de juego se introduce a mano.']}
  if(info[a])return show(...info[a])
  if(a==='login')return show('Iniciar sesión',form(a,field('Correo','correo','','email')+field('Contraseña','clave','','password'),'Entrar'))
  if(a==='register')return show('Crear cuenta',form(a,profile()+key(),'Registrarme'))
- if(a==='detail')return show(g.titulo,art(g)+'<p>'+esc(g.descripcion)+'</p><p>'+esc(platforms(g))+'</p>'+(e?btn('Editar progreso','edit',id):data.user?btn('Añadir a mi biblioteca','add',id):btn('Entrar para añadir','login')))
+ if(a==='detail')return detail(g,e)
  if(a==='edit')return show(g.titulo,form(a,select('Estado','estado',data.states.map(s=>[s,s]),e.estado)+field('Minutos jugados','minutos',e.minutos,'number','min="0" required')+field('Nota opcional','nota',e.nota,'number','min="1" max="10"')+`<label><input type="checkbox" name="favorito" ${e.favorito?'checked':''}> Favorito</label>`,'Guardar',id)+btn('Retirar','remove',id))
  if(a==='account'){
   const u=data.users.find(x=>x.id===id)
