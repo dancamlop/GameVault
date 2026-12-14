@@ -81,7 +81,7 @@ function render(){
   const filters=(label,key,arr)=>select(label,key,[['','Todos'],...arr.map(a=>[a.id,a.nombre])],'')
   const mine=page==='library'
   root.innerHTML=(page==='games'?btn('Nuevo videojuego','game'):'')+
-   (mine?'<div class="stats">'+data.states.map(s=>{
+   (mine?libraryOverview()+'<div class="stats">'+data.states.map(s=>{
     const n=data.entries.filter(e=>e.estado===s).length
     return `<div>${s} · ${n}<progress max="${data.entries.length||1}" value="${n}"></progress></div>`
    }).join('')+'</div>':'')+
@@ -93,6 +93,27 @@ function render(){
 }
 const entry=id=>data.entries?.find(e=>e.juego_id===id)
 const platforms=g=>data.platforms.filter(p=>g.plataformas.includes(p.id)).map(p=>p.nombre).join(' · ')
+function libraryOverview(){
+ const entries=data.entries
+ const minutes=entries.reduce((sum,e)=>sum+e.minutos,0)
+ const hours=Math.floor(minutes/60)
+ const scores=entries.filter(e=>e.nota!==null)
+ const average=scores.length?(scores.reduce((sum,e)=>sum+e.nota,0)/scores.length).toLocaleString('es-ES',{maximumFractionDigits:1})+'/10':'Sin notas'
+ const pending=entries.filter(e=>e.estado==='Pendiente')
+ const summary=[['Tiempo total',hours+' h '+minutes%60+' min'],['Nota media',average],['Favoritos',entries.filter(e=>e.favorito).length]]
+ const metrics=summary.map(([label,value])=>`<div><span>${label}</span><b>${value}</b></div>`).join('')
+ return `<div class="metrics">${metrics}${pending.length?btn('¿Qué juego hoy?','suggest'):btn('Explorar catálogo','catalog')}</div>`
+}
+function suggest(){
+ const pending=data.entries.filter(e=>e.estado==='Pendiente')
+ const favorites=pending.filter(e=>e.favorito)
+ const pool=favorites.length?favorites:pending
+ if(!pool.length)return
+ const pick=pool[Math.floor(Math.random()*pool.length)]
+ const game=data.games.find(g=>g.id===pick.juego_id)
+ const reason=favorites.length?'Lo tienes pendiente y marcado como favorito.':'Sale de tu lista de juegos pendientes.'
+ show(game.titulo,art(game)+'<p>'+reason+'</p><p>'+esc(game.genero)+' · '+esc(platforms(game))+'</p>'+btn('Ver ficha','detail',game.id))
+}
 function cards(){
  const [q,genre,platform,state]=Array.from(document.querySelectorAll('.filters input,.filters select'),el=>el.value)
  const games=data.games.filter(g=>{
@@ -161,6 +182,7 @@ document.onclick=async event=>{
    $('#featured [data-do='+a+']').focus({preventScroll:true})
    return
   }
+  if(a==='suggest')return suggest()
   if(a==='featured')return openView('detail',id)
   if(a==='close')return modal.close()
   if(['library','profile','catalog','users','games','panel'].includes(a)){page=a;render();return}

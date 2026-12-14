@@ -26,3 +26,9 @@ Utiliza únicamente datos ficticios. Las cuentas locales alba@vault.test, leo@va
 ## Diseño grafito
 
 [Vista de escritorio sin conexión](docs/catalogo-grafito.png). El catálogo intenta cargar imágenes de Steam al abrirse. Si no están disponibles conserva los paisajes abstractos locales. La navegación por destacados es manual y admite teclado.
+
+## Ampliaciones de biblioteca
+
+La ficha reúne año, género, plataformas y, si el jugador ya lo ha guardado, su progreso. El enlace a Steam solo aparece en los nueve títulos identificados. El catálogo funciona aunque la red de imágenes no responda.
+
+En Mi biblioteca, el tiempo es la suma de minutos de todas las entradas. La media excluye los juegos sin puntuar. Para probar «¿Qué juego hoy?», añade dos pendientes y marca solo uno como favorito. La sugerencia se elige al azar entre pendientes favoritos o, si no hay ninguno, entre todos los pendientes. No cambia el progreso. Si no quedan pendientes se ofrece explorar el catálogo.

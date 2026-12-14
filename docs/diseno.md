@@ -174,3 +174,16 @@ classDiagram
 ```
 
 El diagrama es conceptual. En el prototipo las operaciones se implementan con funciones de JavaScript. Biblioteca y Administracion representan servicios, sin tablas propias. El rol determina el permiso para invocar cada operación. La relación entre Juego y Plataforma se materializa mediante Disponible.
+
+## Ampliaciones de la biblioteca
+
+```mermaid
+flowchart LR
+ J[Jugador] --- A([RF15 Gestionar favoritos])
+ J --- B([RF16 Ver estadísticas personales])
+ J --- C([RF17 Sugerir un pendiente])
+ J --- D([RF18 Consultar ficha ampliada])
+ V[Visitante] --- D
+```
+
+La sugerencia se abre desde Mi biblioteca y enlaza con la ficha. Las estadísticas y las recomendaciones se calculan sobre las entradas del jugador al cargar la interfaz, sin tablas nuevas.

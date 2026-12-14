@@ -86,3 +86,9 @@ dd{text-align:right;font-weight:600;padding-left:14px}
 .actions button{background:white;color:#101012;margin:0}
 .actions a{color:white;text-underline-offset:4px;padding:8px}
 dialog .art{max-height:190px}
+.metrics{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.metrics div{flex:1;min-width:110px}
+.metrics span{font-size:14px;color:var(--muted)}
+.metrics b{display:block;font-size:clamp(20px,2vw,28px);letter-spacing:-.6px}
+.metrics button{background:white;color:#101012}
+.metrics button:hover,.actions button:hover{background:#ddd}

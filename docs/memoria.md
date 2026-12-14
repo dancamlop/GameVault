@@ -94,3 +94,10 @@ La rama main conservará versiones revisadas. Para cada mejora se abrirá una ra
 [Consultar los diagramas, el modelo relacional y los bocetos](diseno.md).
 
 **Referencias del módulo.** Introducción y Objetivo, Guión de la Memoria, Implementación mínima del prototipo, Casos de uso (Recurso) y Criterios de calificación.
+
+### Ampliaciones implementadas
+
+- RF15. Marcar o desmarcar como favorito un juego propio y filtrar la biblioteca por favoritos.
+- RF16. Consultar tiempo total, media de notas existentes, número de favoritos y distribución por estado. Sin puntuaciones se mostrará «Sin notas».
+- RF17. Obtener una sugerencia de entre los pendientes, dando prioridad a los favoritos. Se explica el motivo y se permite abrir la ficha sin modificar la entrada.
+- RF18. Consultar la ficha ampliada de un juego, con enlace a Steam para los títulos identificados. El progreso personal se muestra únicamente al titular que ya ha añadido el juego.
