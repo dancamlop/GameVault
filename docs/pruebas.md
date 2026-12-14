@@ -10,3 +10,9 @@ Prueba local en Brave con una sesión temporal y datos ficticios.
 | Retirar y confirmar | Quedó un título en la biblioteca. |
 
 La prueba cubre la interacción local. Queda validar la persistencia, los permisos y las operaciones del servidor durante la implementación.
+
+## Aplicación real con SQLite
+
+En Brave se comprobó el catálogo a 360, 768 y 1366 píxeles. En los tres casos el ancho del documento coincidió con el de la ventana. Se inició sesión con Alba, se añadió Gears 5, se guardaron 130 minutos y se verificó el dato después de recargar. En administración se creó Doom (1993) y se abrió la lista de cuentas.
+
+La suite pruebas.js verifica 40 respuestas HTTP y comprueba datos de dos bibliotecas independientes, acceso por rol, registro, contraseña, edición y borrado. Utiliza una base en memoria. Quedan por medir el rendimiento con 500 títulos y la compatibilidad completa en otros navegadores.

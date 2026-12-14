@@ -2,10 +2,23 @@
 
 Daniel Campos · 2.º DAW · IES Mare Nostrum, Alicante · 2026–2027
 
-Aplicación web para decidir qué jugar a continuación y llevar un registro personal de videojuegos. Proyecto individual en fase de análisis y diseño.
+Prototipo local de biblioteca de videojuegos. Incluye nueve juegos reales, descripciones propias y gráficos abstractos. Las plataformas mostradas son ejemplos.
 
-- [Memoria de trabajo](docs/memoria.md)
-- [Diagramas](docs/diseno.md)
-- [Bocetos navegables](docs/bocetos.html) · Abrir el archivo en un navegador tras descargarlo.
+## Ejecutar
 
-El prototipo con servidor y base de datos queda para la fase de implementación. No subir contraseñas, copias de datos personales ni archivos de configuración local.
+Con Node.js 24 instalado, abre Iniciar.cmd en Windows o ejecuta `node servidor.js`. Visita http://127.0.0.1:3211 y deja abierta la consola. Ctrl+C detiene el servidor. No requiere instalar paquetes. SQLite crea gamevault.sqlite al primer arranque. Al reiniciar se conservan los datos y se cierran las sesiones.
+
+Utiliza únicamente datos ficticios. Las cuentas locales alba@vault.test, leo@vault.test y admin@vault.test comparten la clave de demostración **VaultDemo26!**. El servidor escucha únicamente en la máquina local. No desplegar estas cuentas en Internet.
+
+## Recorrido
+
+1. Busca Gears 5 como visitante y abre su ficha.
+2. Entra como Alba. Vuelve al catálogo, busca el juego y añádelo. Marca Jugando, introduce 130 minutos y activa Favorito.
+3. Recarga, filtra por favoritos y cambia a Completado. Retira el juego y comprueba que sigue en el catálogo.
+4. Cierra sesión y entra como administrador. Comprueba los contadores, crea una ficha temporal y edítala antes de borrarla.
+
+## Código y documentación
+
+- datos.js crea el esquema e importa catalogo.json. servidor.js define permisos y API. app.js genera las vistas.
+- `node pruebas.js` usa datos en memoria, sin modificar la biblioteca local.
+- [Memoria](docs/memoria.md) · [Diagramas](docs/diseno.md) · [Bocetos iniciales](docs/bocetos.html) · [Pruebas](docs/pruebas.md)

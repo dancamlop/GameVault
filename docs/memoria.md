@@ -8,7 +8,7 @@
 
 ### 1.1 Descripción y justificación
 
-Un jugador empieza una aventura en PC, la deja a medias y semanas después comienza otra en consola. Cuando quiere retomar la primera, tiene que recordar qué estaba jugando, cuánto tiempo había invertido y qué otros títulos tenía pendientes. GameVault reúne esas decisiones en una biblioteca personal independiente de la tienda donde se adquirió cada juego.
+Un jugador empieza Red Dead Redemption 2 en PC, la deja a medias y semanas después comienza otra en consola. Cuando quiere retomar la primera, tiene que recordar qué estaba jugando, cuánto tiempo había invertido y qué otros títulos tenía pendientes. GameVault reúne esas decisiones en una biblioteca personal independiente de la tienda donde se adquirió cada juego.
 
 El catálogo es común y lo mantiene el administrador. Cada estudiante o aficionado registra su propio progreso. Dos personas pueden compartir el mismo título y asignarle estados y notas diferentes. El símbolo de GameVault combina tres lomos de juegos, uno inclinado, como en una pequeña estantería.
 
@@ -17,7 +17,7 @@ El catálogo es común y lo mantiene el administrador. Cada estudiante o aficion
 El objetivo es que un jugador localice un título, lo guarde y pueda recuperar y actualizar su progreso desde su cuenta. El recorrido se considerará completo cuando el jugador pueda añadir un título pendiente, marcarlo como completado, puntuarlo y retirarlo sin alterar el catálogo.
 
 - **Mínimo.** Catálogo, búsqueda, fichas, cuentas, gestión de biblioteca, perfil, panel de indicadores y gestión administrativa de cuentas y títulos.
-- **Ampliaciones prioritarias.** Favoritos y gráfico de juegos por estado calculado a partir de la biblioteca. Si queda tiempo, filtros por género y plataforma.
+- **Ampliaciones prioritarias.** Favoritos y gráfico de juegos por estado calculado a partir de la biblioteca. También se incluyen filtros por género y plataforma.
 - **Fuera de alcance.** Venta, descargas, sincronización con tiendas, chat y recomendaciones automáticas. Las horas se introducen a mano. Una entrada resume el progreso del título aunque se juegue en varias plataformas.
 
 ## 2. Análisis
@@ -58,7 +58,7 @@ El visitante quiere conocer el catálogo sin facilitar datos. El jugador necesit
 #### 2.1.4 Requisitos no funcionales
 
 - **RNF01.** Completar el recorrido principal a 360, 768 y 1366 píxeles de ancho sin desplazamiento horizontal de página.
-- **RNF02.** Almacenar hashes con password_hash. Comprobar sesión, rol, titularidad y token CSRF en las operaciones privadas de escritura. Una petición a datos ajenos dejará intactos los registros.
+- **RNF02.** Almacenar hashes con scrypt y sal aleatoria. Comprobar sesión, rol, titularidad y token CSRF en las operaciones privadas de escritura. Una petición a datos ajenos dejará intactos los registros.
 - **RNF03.** Permitir recorrer los formularios con teclado, mostrar foco visible y acompañar los estados de etiquetas de texto.
 - **RNF04.** Con 500 títulos de prueba en local, al menos 19 de 20 búsquedas deberán completarse en menos de dos segundos.
 - **RNF05.** Probar alta, cambio y retirada de un título en Brave, Firefox y Edge, anotando versión y resultado.
@@ -67,15 +67,13 @@ El visitante quiere conocer el catálogo sin facilitar datos. El jugador necesit
 
 | Herramienta prevista | Decisión |
 |---|---|
-| HTML5, CSS y Bootstrap | Formularios semánticos y rejilla adaptable. El CSS propio define colores y estados. |
-| JavaScript | Actualizar la vista de progreso y validar entradas antes del envío. PHP repetirá las validaciones. |
-| PHP y PDO | Generar vistas, gestionar sesiones y ejecutar consultas parametrizadas sin un framework adicional. |
-| MySQL o MariaDB con InnoDB | Mantener relaciones y evitar duplicados mediante una clave compuesta. Si se usa XAMPP con MariaDB, verificar el esquema en ese motor. |
-| Apache y XAMPP | Ejecutar PHP en local sin depender de un alojamiento público. Verificar instalación antes del primer desarrollo. |
-| Chart.js | Ampliación para dibujar totales por estado, junto con una tabla accesible. |
-| VS Code, Git y GitHub | Editar y depurar, conservar el historial y vincular cada cambio a una tarea del proyecto. |
+| HTML y CSS | Rejilla flexible y formularios nativos, sin dependencias externas. |
+| JavaScript | Genera las vistas y consulta la API con fetch. El servidor repite la validación. |
+| Node.js 24 | http sirve la aplicación y crypto calcula los hashes. El equipo de demostración permite ejecutarlo directamente. |
+| SQLite | node:sqlite gestiona las seis tablas en un fichero. Las claves externas y la clave compuesta evitan entradas huérfanas y duplicados. |
+| Git y GitHub | Historial local y repositorio remoto previsto para la revisión del proyecto. |
 
-El navegador solicitará páginas a PHP. El controlador validará permisos, usará PDO y enviará datos a una vista HTML. La ficha y el progreso se guardan por separado. El catálogo inicial se cargará con datos de demostración propios para que la defensa funcione sin API ni conexión externa.
+En la planificación inicial se propusieron PHP y MySQL. Al comprobar el entorno se eligió Node.js con SQLite para ejecutar la demostración sin instalaciones adicionales. Los gráficos usan barras HTML nativas. La sesión reside en memoria durante un máximo de ocho horas y el navegador recibe una cookie HttpOnly. La API exige origen local y un token para escribir datos.
 
 ### 2.3 Organización individual
 

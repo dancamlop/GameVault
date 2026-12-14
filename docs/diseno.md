@@ -59,6 +59,9 @@ erDiagram
  string titulo
  int anio
  string descripcion
+ string color1
+ string color2
+ string estilo
  int genero_id FK
  }
  ENTRADA {
@@ -67,6 +70,7 @@ erDiagram
  string estado
  int minutos
  int nota
+ boolean favorito
  }
  GENERO {
  int id PK
@@ -169,4 +173,4 @@ classDiagram
  Administracion ..> Juego
 ```
 
-Biblioteca y Administracion representan servicios, sin tablas propias. El rol determina el permiso para invocar cada operación. La relación entre Juego y Plataforma se materializa mediante Disponible.
+El diagrama es conceptual. En el prototipo las operaciones se implementan con funciones de JavaScript. Biblioteca y Administracion representan servicios, sin tablas propias. El rol determina el permiso para invocar cada operación. La relación entre Juego y Plataforma se materializa mediante Disponible.
