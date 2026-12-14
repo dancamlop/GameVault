@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameVault · Diseño interactivo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10121a;color:#f6f7fc;font:16px/1.5 system-ui}
+main,nav,footer{max-width:1150px;margin:auto;padding:24px 5%}
+nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid #303341}
+strong{font-size:23px;margin-right:auto;letter-spacing:-1px}
+i{color:#c2f78a;font-style:normal}
+button,input,select{background:#242836;border:1px solid #3b4050;border-radius:10px;padding:12px;color:inherit;font:inherit;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover,button[aria-pressed=true],.primary{background:#c2f78a;color:#142313}
+button.primary:hover{background:#e2ffc5}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.05em;line-height:1.08;margin:12px 0 24px}
+small{color:#c2f78a;font-weight:700;letter-spacing:2px}
+p,footer,label{color:#bdc2d5}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+article,dialog{background:#1b1e2a;padding:18px;border:1px solid #303441;border-radius:18px;color:inherit}
+dialog{max-width:min(440px,93vw);padding:28px}
+dialog::backdrop{background:#070913cf}
+.art{height:178px;overflow:hidden;border-radius:12px;position:relative;background:linear-gradient(140deg,var(--a),var(--b))}
+.art:before,.art:after{content:"";position:absolute}
+.art:before{background:#fff5cb;width:92px;height:92px;left:55%;top:19%;border-radius:50%;box-shadow:0 0 50px #fff8}
+.art:after{background:linear-gradient(25deg,#10121a,var(--b));inset:0;clip-path:polygon(0 53%,17% 72%,40% 24%,64% 73%,81% 49%,100% 69%,100% 100%,0 100%)}
+.b:before{border-radius:10%;transform:rotate(45deg);background:transparent;border:9px solid #a9fff5;left:34%}
+.b:after{clip-path:polygon(0 30%,35% 78%,65% 78%,100% 30%,100% 100%,0 100%)}
+.c:after{clip-path:polygon(0 85%,25% 60%,40% 83%,56% 40%,70% 72%,90% 60%,100% 45%,100% 100%,0 100%)}
+h2{margin:14px 0 4px;letter-spacing:-.03em}
+article p{margin:0 0 18px}
+label,input,select{display:block;width:100%;margin:7px 0}
+form button{margin-top:12px}
+:focus-visible{outline:3px solid #ffbc68;outline-offset:3px}
+</style>
+<nav><strong><i>▌▌╲</i> GameVault</strong><button id="catalog">Catálogo</button><button id="library">Mi biblioteca</button></nav>
+<main><small>BOCETO · CUENTA DE PRUEBA</small>
+<h1></h1><input type="search" aria-label="Buscar por título" placeholder="Buscar por título…">
+<p id="summary" role="status"></p><section></section></main>
+<footer>Daniel Campos · Diseño de interfaz. Los cambios se reinician al recargar la página.</footer>
+<dialog aria-labelledby="heading"></dialog>
+<script>
+const games=[
+ ['Ecos de Marte','Aventura','PC','Explora las estaciones abandonadas de una colonia marciana.','#faab66','#912753','a'],
+ ['Umbral','Puzles','PC y consola','Conecta portales y descubre el camino de salida.','#29569b','#128b86','b'],
+ ['Cumbres','Exploración','Consola','Recorre los senderos de una cordillera al amanecer.','#aa80dc','#493585','c']
+]
+const entries=new Map([[1,['Jugando',90,8]]])
+const $=s=>document.querySelector(s)
+const modal=$('dialog')
+let mine=false
+function render(){
+ $('h1').textContent=mine?'Mi biblioteca':'¿Qué vas a jugar?'
+ $('#library').setAttribute('aria-pressed',mine)
+ $('#catalog').setAttribute('aria-pressed',!mine)
+ const list=$('section')
+ list.replaceChildren()
+ games.forEach(([name,genre,platform,desc,a,b,style],id)=>{
+  if(mine&&!entries.has(id)||!name.toLowerCase().includes($('input').value.trim().toLowerCase()))return
+  const item=document.createElement('article')
+  const e=entries.get(id)
+  item.innerHTML=`<div class="art ${style}" style="--a:${a};--b:${b}"></div>
+  <h2>${name}</h2><p>${genre} · ${platform}</p>
+  ${mine?'<p>'+e[0]+' · '+e[1]+' min · '+(e[2]?e[2]+'/10':'Sin nota')+'</p>':''}
+  <button>${mine?'Editar progreso':'Ver ficha'}</button>`
+  item.querySelector('button').onclick=()=>openGame(id)
+  list.append(item)
+ })
+ $('#summary').textContent=list.children.length?list.children.length+' en pantalla · '+entries.size+' en tu biblioteca':'Sin resultados. Prueba otra búsqueda o vuelve al catálogo.'
+}
+function change(view){
+ mine=view
+ $('input').value=''
+ render()
+}
+function openGame(id){
+ const g=games[id],e=entries.get(id)
+ modal.innerHTML=`<h2 id="heading">${g[0]}</h2><p>${g[3]}</p>`
+ if(!mine){
+  modal.innerHTML+='<button class="primary">'+(e?'Ir a mi biblioteca':'Añadir a mi biblioteca')+'</button>'
+  modal.querySelector('button').onclick=()=>{
+   if(!e)entries.set(id,['Pendiente',0,''])
+   modal.close()
+   change(true)
+  }
+ }else{
+  modal.innerHTML+=`<form><label>Estado<select>${['Pendiente','Jugando','Completado','Abandonado'].map(s=>'<option '+(s===e[0]?'selected':'')+'>'+s+'</option>').join('')}</select></label>
+  <label>Minutos jugados<input type="number" min="0" required value="${e[1]}"></label>
+  <label>Nota opcional<input type="number" min="1" max="10" value="${e[2]}"></label>
+  <div class="row"><button class="primary">Guardar</button><button type="button" id="remove">Retirar</button></div></form>`
+  $('form').onsubmit=event=>{
+   event.preventDefault()
+   entries.set(id,Array.from(event.target.elements).slice(0,3).map(el=>el.value))
+   modal.close()
+   render()
+  }
+  $('#remove').onclick=()=>{
+   if(confirm('¿Retirar este título de tu biblioteca?')){
+    entries.delete(id)
+    modal.close()
+    render()
+   }
+  }
+ }
+ const close=document.createElement('button')
+ close.textContent='Cerrar'
+ close.style.marginTop='12px'
+ close.onclick=()=>modal.close()
+ modal.append(close)
+ modal.showModal()
+}
+$('#catalog').onclick=()=>change(false)
+$('#library').onclick=()=>change(true)
+$('input').oninput=render
+render()
+</script></html>
