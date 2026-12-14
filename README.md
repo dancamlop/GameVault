@@ -22,3 +22,7 @@ Utiliza únicamente datos ficticios. Las cuentas locales alba@vault.test, leo@va
 - datos.js crea el esquema e importa catalogo.json. servidor.js define permisos y API. app.js genera las vistas.
 - `node pruebas.js` usa datos en memoria, sin modificar la biblioteca local.
 - [Memoria](docs/memoria.md) · [Diagramas](docs/diseno.md) · [Bocetos iniciales](docs/bocetos.html) · [Pruebas](docs/pruebas.md)
+
+## Diseño grafito
+
+[Vista de escritorio sin conexión](docs/catalogo-grafito.png). El catálogo intenta cargar imágenes de Steam al abrirse. Si no están disponibles conserva los paisajes abstractos locales. La navegación por destacados es manual y admite teclado.

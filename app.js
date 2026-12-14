@@ -8,6 +8,34 @@ const select=(label,key,items,value)=>`<label>${label}<select name="${key}">${op
 const profile=u=>field('Nombre','nombre',u?.nombre)+field('Correo','correo',u?.correo,'email')
 const key=()=>field('Contraseña · mínimo 8 caracteres','clave','','password','required minlength="8"')
 const form=(action,body,label='Guardar',id=0)=>`<form data-action="${action}" data-id="${id}">${body}<button class="primary">${label}</button></form>`
+const steam=new Map([
+ ['Red Dead Redemption 2',1174180],['Portal 2',620],['Celeste',504230],
+ ['Gears 5',1097840],['Hollow Knight',367520],['Forza Horizon 5',1551360],
+ ['Elden Ring',1245620],['Cyberpunk 2077',1091500],['Stardew Valley',413150]
+])
+// Las ilustraciones locales siguen visibles cuando la imagen externa no carga.
+function art(g,wide=false){
+ const app=steam.get(g.titulo)
+ const img=app?`<img loading="${wide?'eager':'lazy'}" alt="" referrerpolicy="no-referrer" src="https://cdn.cloudflare.steamstatic.com/steam/apps/${app}/${wide?'library_hero':'header'}.jpg">`:''
+ return `<div class="art theme${g.id%9}" style="--a:${g.color1};--b:${g.color2}"><i></i><b></b>${img}</div>`
+}
+document.addEventListener('error',event=>{
+ if(event.target.matches?.('.art img'))event.target.remove()
+},true)
+let slide=0
+function featured(){
+ const box=$('#featured')
+ if(!box)return
+ const games=data.games.slice(0,5)
+ if(!games.length){box.hidden=true;return}
+ slide=(slide+games.length)%games.length
+ const g=games[slide]
+ box.innerHTML=art(g,true)+`<div class="copy">
+ <small>DESTACADO &nbsp; / &nbsp; ${String(slide+1).padStart(2,'0')}</small>
+ <h1>${esc(g.titulo)}</h1><p>${esc(g.descripcion)}</p>
+ ${btn('Ver juego  ↗','featured',g.id)}</div>
+ <div class="arrows"><button aria-label="Anterior" data-do="prev">←</button><button aria-label="Siguiente" data-do="next">→</button></div>`
+}
 let data,page
 async function load(target){
  const response=await fetch('/api')
@@ -15,7 +43,7 @@ async function load(target){
  if(data.error)throw Error(data.error)
  const admin=data.user?.rol==='admin'
  page=target||(admin?'panel':data.user?'library':'catalog')
- $('nav').innerHTML='<strong><i>▌▌╲</i> GameVault</strong>'+(admin?
+ $('nav').innerHTML='<strong><i aria-hidden="true"></i>GameVault</strong>'+(admin?
  btn('Panel','panel')+btn('Usuarios','users')+btn('Juegos','games'):
  btn('Catálogo','catalog')+(data.user?btn('Mi biblioteca','library')+btn('Perfil','profile'):btn('Entrar','login')+btn('Crear cuenta','register')))+(data.user?btn('Salir','logout'):'')
  $('footer').innerHTML=admin?'Administración':btn('Sobre nosotros','about')+btn('Contacto','contact')+btn('Condiciones','terms')
@@ -23,8 +51,9 @@ async function load(target){
 }
 function render(){
  document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.do===page))
- const titles={catalog:'¿Qué vas a jugar?',library:'Mi biblioteca',panel:'Resumen',users:'Usuarios',games:'Videojuegos',profile:'Mi perfil'}
- $('main').innerHTML=`<small>${esc(data.user?.nombre||'Explorar')} · GAMEVAULT</small><h1>${titles[page]}</h1><div id="body"></div>`
+ const titles={catalog:'Catálogo',library:'Mi biblioteca',panel:'Resumen',users:'Usuarios',games:'Videojuegos',profile:'Mi perfil'}
+ $('main').innerHTML=`${page==='catalog'?'<div id="featured" aria-label="Juegos destacados"></div><h2 class="heading">Catálogo</h2>':'<small>'+esc(data.user?.nombre)+'</small><h1>'+titles[page]+'</h1>'}<div id="body"></div>`
+ featured()
  const root=$('#body')
  if(page==='panel'){
   const stats=[['Jugadores',data.users.filter(u=>u.rol==='jugador').length],['Videojuegos',data.games.length],['Entradas de biblioteca',data.counts.reduce((n,x)=>n+x.n,0)]]
@@ -55,10 +84,10 @@ function cards(){
   const e=entry(g.id)
   return (page!=='library'||e)&&(!state||(state==='fav'?e.favorito:e.estado===state))&&g.titulo.toLowerCase().includes(q.trim().toLowerCase())&&(!genre||+genre===g.genero_id)&&(!platform||g.plataformas.includes(+platform))
  })
- $('#summary').textContent=games.length?games.length+' resultados':'Sin resultados. Revisa los filtros o explora el catálogo.'
+ $('#summary').textContent=games.length?games.length+(games.length===1?' juego':' juegos'):'Sin resultados. Revisa los filtros o explora el catálogo.'
  $('section').innerHTML=games.map(g=>{
   const e=entry(g.id)
-  return `<article><div class="art ${g.estilo}" style="--a:${g.color1};--b:${g.color2}"></div>
+  return `<article>${art(g)}
   <h2>${e?.favorito?'★ ':''}${esc(g.titulo)}</h2><p>${g.anio} · ${esc(g.genero)}</p>
   ${e?'<p>'+e.estado+' · '+e.minutos+' min · '+(e.nota?e.nota+'/10':'Sin nota')+'</p>':''}
   ${page==='games'?btn('Editar','game',g.id)+' '+btn('Eliminar','deleteGame',g.id):btn('Ver ficha','detail',g.id)+' '+(e?btn('Editar progreso','edit',g.id):'')}</article>`
@@ -83,7 +112,7 @@ function openView(a,id){
  if(info[a])return show(...info[a])
  if(a==='login')return show('Iniciar sesión',form(a,field('Correo','correo','','email')+field('Contraseña','clave','','password'),'Entrar'))
  if(a==='register')return show('Crear cuenta',form(a,profile()+key(),'Registrarme'))
- if(a==='detail')return show(g.titulo,'<p>'+esc(g.descripcion)+'</p><p>'+esc(platforms(g))+'</p>'+(e?btn('Editar progreso','edit',id):data.user?btn('Añadir a mi biblioteca','add',id):btn('Entrar para añadir','login')))
+ if(a==='detail')return show(g.titulo,art(g)+'<p>'+esc(g.descripcion)+'</p><p>'+esc(platforms(g))+'</p>'+(e?btn('Editar progreso','edit',id):data.user?btn('Añadir a mi biblioteca','add',id):btn('Entrar para añadir','login')))
  if(a==='edit')return show(g.titulo,form(a,select('Estado','estado',data.states.map(s=>[s,s]),e.estado)+field('Minutos jugados','minutos',e.minutos,'number','min="0" required')+field('Nota opcional','nota',e.nota,'number','min="1" max="10"')+`<label><input type="checkbox" name="favorito" ${e.favorito?'checked':''}> Favorito</label>`,'Guardar',id)+btn('Retirar','remove',id))
  if(a==='account'){
   const u=data.users.find(x=>x.id===id)
@@ -100,6 +129,13 @@ document.onclick=async event=>{
  const a=button.dataset.do,id=Number(button.dataset.id)
  $('#message').textContent=''
  try{
+  if(a==='prev'||a==='next'){
+   slide+=a==='prev'?-1:1
+   featured()
+   $('#featured [data-do='+a+']').focus({preventScroll:true})
+   return
+  }
+  if(a==='featured')return openView('detail',id)
   if(a==='close')return modal.close()
   if(['library','profile','catalog','users','games','panel'].includes(a)){page=a;render();return}
   if(['add','logout'].includes(a))return await post(a,id)

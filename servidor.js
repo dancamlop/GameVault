@@ -109,7 +109,7 @@ function newSession(res,id){
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Frame-Options','DENY')
- res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' https://cdn.cloudflare.steamstatic.com https://shared.fastly.steamstatic.com https://shared.akamai.steamstatic.com; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
  res.setHeader('Content-Type','application/json; charset=utf-8')
  try{
   const host='127.0.0.1:'+server.address().port
